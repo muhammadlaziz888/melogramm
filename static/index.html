@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Melogramm — Tezkor onlayn messenjer</title>
+<meta name="description" content="Melogramm — do'stlaringiz bilan tezkor va xavfsiz xabar almashish uchun zamonaviy onlayn messenjer.">
+<script async src="https://googlesyndication.com" crossorigin="anonymous"></script>
+<style>
+:root{--bg:#f3f5f9;--panel:#fff;--line:#e5e8ee;--text:#1b1f2a;--muted:#7a8394;--brand:#7c4dff;--brand2:#4f8cff;--mine:#7c4dff;--mine-t:#fff;--theirs:#eef0f6}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1117;--panel:#171a23;--line:#262a36;--text:#eceef4;--muted:#8b93a7;--theirs:#232736}}
+*{box-sizing:border-box;margin:0}html,body{height:100%}
+body{font:15px/1.4 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text)}
+button,input{font:inherit;color:inherit}
+.logo{font-weight:800;letter-spacing:-.5px;background:linear-gradient(90deg,var(--brand),var(--brand2));-webkit-background-clip:text;background-clip:text;color:transparent}
+#auth{min-height:100%;display:grid;place-items:center;padding:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px;width:100%;max-width:360px;box-shadow:0 10px 40px rgba(0,0,0,.08)}
+.card h1{font-size:30px;text-align:center;margin-bottom:4px}.card p.sub{text-align:center;color:var(--muted);margin-bottom:18px}
+.field{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:transparent;margin-bottom:10px;outline:none}.field:focus{border-color:var(--brand)}
+.btn{width:100%;padding:12px;border:0;border-radius:12px;background:linear-gradient(90deg,var(--brand),var(--brand2));color:#fff;font-weight:600;cursor:pointer}.btn:disabled{opacity:.6}
+.link{background:none;border:0;color:var(--brand);cursor:pointer;margin-top:12px;width:100%}
+.err{color:#e5484d;min-height:20px;font-size:13px;margin-bottom:6px;text-align:center}
+.copy{text-align:center;font-size:11px;color:var(--muted);margin-top:16px}
+#app{display:none;height:100%}#app.on{display:flex}
+aside{width:340px;max-width:100%;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column}
+.top{padding:14px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.top .logo{font-size:22px}
+.me{font-size:12px;color:var(--muted);text-align:right}.me button{background:none;border:0;color:var(--brand);cursor:pointer;font-size:12px}
+.search{padding:10px 12px;border-bottom:1px solid var(--line)}.search input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);outline:none}
+.list{flex:1;overflow:auto}.item{display:flex;gap:12px;padding:12px 16px;cursor:pointer;align-items:center}.item:hover,.item.sel{background:var(--bg)}
+.av{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700}
+.meta{min-width:0;flex:1}.meta b,.meta span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.meta span{color:var(--muted);font-size:13px}
+.time{color:var(--muted);font-size:12px;align-self:flex-start}.badge{background:var(--brand);color:#fff;border-radius:10px;font-size:11px;padding:1px 7px;margin-top:3px;display:inline-block}
+.hint{padding:24px;text-align:center;color:var(--muted)}
+.ad-box{padding:8px;border-top:1px solid var(--line);background:var(--bg);text-align:center;min-height:60px;overflow:hidden}
+main{flex:1;display:flex;flex-direction:column;min-width:0}
+.head{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--panel);border-bottom:1px solid var(--line)}.back{display:none;background:none;border:0;font-size:22px;cursor:pointer}
+.msgs{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:6px}.empty{margin:auto;color:var(--muted);text-align:center}
+.m{max-width:min(75%,520px);padding:8px 12px;border-radius:16px;white-space:pre-wrap;word-wrap:break-word;overflow-wrap:anywhere}.m small{display:block;font-size:11px;opacity:.65;text-align:right;margin-top:2px}
+.m.me{align-self:flex-end;background:var(--mine);color:var(--mine-t);border-bottom-right-radius:4px}.m.th{align-self:flex-start;background:var(--theirs);border-bottom-left-radius:4px}
+.composer{display:flex;gap:8px;padding:10px 12px;background:var(--panel);border-top:1px solid var(--line)}
+.composer input{flex:1;padding:12px 14px;border-radius:22px;border:1px solid var(--line);background:var(--bg);outline:none}
+.send{width:44px;height:44px;border-radius:50%;border:0;background:linear-gradient(90deg,var(--brand),var(--brand2));color:#fff;cursor:pointer;font-size:18px}
+.status{font-size:11px;color:var(--muted)}
+@media(max-width:760px){aside{width:100%}main{display:none;width:100%}#app.chat aside{display:none}#app.chat main{display:flex}.back{display:block}}
+</style>
+</head>
+<body>
+<div id="auth"><div class="card">
+  <h1 class="logo">Melogramm</h1><p class="sub" id="authSub">Hisobingizga kiring</p>
+  <input class="field" id="u" placeholder="Login" autocomplete="username" autocapitalize="off">
+  <input class="field" id="dn" placeholder="Ism (ixtiyoriy)" style="display:none">
+  <input class="field" id="p" type="password" placeholder="Parol" autocomplete="current-password">
+  <div class="err" id="err"></div><button class="btn" id="go">Kirish</button>
+  <button class="link" id="toggle">Ro'yxatdan o'tish</button>
+  <div class="copy">© 2026 Melogramm. Barcha huquqlar himoyalangan.</div>
+</div></div>
+<div id="app">
+  <aside>
+    <div class="top"><span class="logo">Melogramm</span><div class="me"><div id="meName"></div><button id="logout">Chiqish</button></div></div>
+    <div class="search"><input id="q" placeholder="Foydalanuvchini qidirish…"></div>
+    <div class="list" id="list"></div>
+    <div class="ad-box">
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-0000000000000000" data-ad-slot="1234567890" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </div>
+  </aside>
+  <main>
+    <div class="head" id="head" style="visibility:hidden"><button class="back" id="back">←</button><div class="av" id="hav"></div><div><b id="hname"></b><div class="status" id="hsub"></div></div></div>
+    <div class="msgs" id="msgs"><div class="empty">Suhbatni tanlang yoki foydalanuvchi qidiring</div></div>
+    <form class="composer" id="form" style="display:none"><input id="text" placeholder="Xabar yozing…" autocomplete="off" maxlength="4000"><button class="send" type="submit">➤</button></form>
+  </main>
+</div>
+<script>
+const $=id=>document.getElementById(id),LS=window.localStorage;
+let token=LS.getItem('mg_token')||'',me=null,peer=null,chats=[],unread={},es=null,regMode=false;
+const COLORS=['#7c4dff','#4f8cff','#ff6b6b','#20b486','#f5a524','#e056a0','#2bb3c0'];
+const color=id=>COLORS[id%COLORS.length],initials=n=>(n||'?').trim().slice(0,1).toUpperCase();
+const fmt=ts=>{const d=new Date(ts*1000),t=new Date();return d.toDateString()===t.toDateString()?d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString([],{day:'2-digit',month:'2-digit'})};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+async function api(path,opts={}){
+  const r=await fetch(path,{method:opts.method||'GET',headers:Object.assign({'Content-Type':'application/json'},token?{Authorization:'Bearer '+token}:{}),body:opts.body?JSON.stringify(opts.body):undefined});
+  const d=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(d.error||'Xatolik');e.status=r.status;throw e}return d;
+}
+$('toggle').onclick=()=>{regMode=!regMode;$('dn').style.display=regMode?'':'none';$('go').textContent=regMode?"Ro'yxatdan o'tish":'Kirish';$('toggle').textContent=regMode?'Hisobim bor':"Ro'yxatdan o'tish";$('authSub').textContent=regMode?'Yangi hisob yarating':'Hisobingizga kiring';$('err').textContent=''};
+async function submitAuth(){
+  $('err').textContent='';$('go').disabled=true;
+  try{const b={username:$('u').value,password:$('p').value};if(regMode)b.display_name=$('dn').value;const d=await api(regMode?'/api/register':'/api/login',{method:'POST',body:b});token=d.token;LS.setItem('mg_token',token);me=d.user;startApp()}
+  catch(e){$('err').textContent=e.message}finally{$('go').disabled=false}
+}
+$('go').onclick=submitAuth;$('p').onkeydown=e=>{if(e.key==='Enter')submitAuth()};$('logout').onclick=()=>{LS.removeItem('mg_token');location.reload()};
+async function startApp(){$('auth').style.display='none';$('app').classList.add('on');$('meName').textContent=me.display_name+' (@'+me.username+')';await loadChats();connectStream()}
+async function loadChats(){const d=await api('/api/chats');chats=d.chats||[];renderList()}
+function renderList(su=null){
+  const b=$('list');b.innerHTML='';
+  if(su){if(!su.length){b.appendChild(el('div','hint','Foydalanuvchi topilmadi'));return}su.forEach(u=>{const it=el('div','item'),av=el('div','av',initials(u.display_name));av.style.background=color(u.id);const m=el('div','meta');m.append(el('b','',u.display_name),el('span','','@'+u.username));it.append(av,m);it.onclick=()=>{$('q').value='';openChat(u)};b.appendChild(it)});return}
+  if(!chats.length){b.appendChild(el('div','hint',"Hozircha suhbatlar yo'q. Yuqoridan qidiring."));return}
+  chats.forEach(c=>{const u=c.user,l=c.last,it=el('div','item'+(peer&&peer.id===u.id?' sel':'')),av=el('div','av',initials(u.display_name));av.style.background=color(u.id);const m=el('div','meta');m.append(el('b','',u.display_name),el('span','',(l.sender===me.id?'Siz: ':'')+l.text));const r=el('div','time');r.appendChild(el('div','',fmt(l.ts)));if(unread[u.id])r.appendChild(el('span','badge',unread[u.id]));it.append(av,m,r);it.onclick=()=>openChat(u);b.appendChild(it)})
+}
+let st=null;$('q').oninput=()=>{clearTimeout(st);const v=$('q').value.trim();if(!v){renderList();return}st=setTimeout(async()=>{const d=await api('/api/users?q='+encodeURIComponent(v));renderList(d.users||[])},250)};
+async function openChat(u){
+  peer=u;delete unread[u.id];$('app').classList.add('chat');$('head').style.visibility='visible';$('form').style.display='flex';$('hav').textContent=initials(u.display_name);$('hav').style.background=color(u.id);$('hname').textContent=u.display_name;$('hsub').textContent='@'+u.username;renderList();
+  const d=await api('/api/messages/'+u.id),b=$('msgs');b.innerHTML='';(d.messages||[]).forEach(appendMsg);b.scrollTop=b.scrollHeight
+}
+$('back').onclick=()=>{$('app').classList.remove('chat');peer=null;renderList()};
+function appendMsg(m){const em=$('msgs').querySelector('.empty');if(em)em.remove();const d=el('div','m '+(m.sender===me.id?'me':'th'));d.append(document.createTextNode(m.text),el('small','',fmt(m.ts)));$('msgs').appendChild(d)}
+$('form').onsubmit=async e=>{e.preventDefault();const t=$('text').value.trim();if(!t||!peer)return;$('text').value='';try{const d=await api('/api/send',{method:'POST',body:{to:peer.id,text:t}});appendMsg(d.message);$('msgs').scrollTop=$('msgs').scrollHeight;loadChats()}catch(err){alert(err.message)}};
+function connectStream(){if(es)es.close();es=new EventSource('/api/stream?token='+encodeURIComponent(token));es.onmessage=e=>{const ev=JSON.parse(e.data);if(ev.type==='message'){const m=ev.message,oid=m.sender===me.id?m.receiver:m.sender;if(peer&&peer.id===oid){if(m.sender!==me.id){appendMsg(m);$('msgs').scrollTop=$('msgs').scrollHeight}}else if(m.sender!==me.id){unread[oid]=(unread[oid]||0)+1}loadChats()}}}
+if(token)api('/api/me').then(d=>{me=d.user;startApp()}).catch(()=>LS.removeItem('mg_token'));
+</script>
+</body>
+</html>
